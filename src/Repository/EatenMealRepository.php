@@ -47,6 +47,31 @@ class EatenMealRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return list<EatenMeal> most recent first
+     */
+    public function findLatestWithin(?\DateTimeImmutable $from, ?\DateTimeImmutable $to, int $limit): array
+    {
+        $queryBuilder = $this->createQueryBuilder('m')
+            ->orderBy('m.date', 'DESC')
+            ->addOrderBy('m.time', 'DESC')
+            ->setMaxResults($limit);
+
+        if ($from instanceof \DateTimeImmutable) {
+            $queryBuilder->andWhere('m.date >= :from')
+                ->setParameter('from', $from, Types::DATE_IMMUTABLE);
+        }
+
+        if ($to instanceof \DateTimeImmutable) {
+            $queryBuilder->andWhere('m.date <= :to')
+                ->setParameter('to', $to, Types::DATE_IMMUTABLE);
+        }
+
+        /** @var list<EatenMeal> */
+        return $queryBuilder->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return list<EatenMeal>
      */
     public function findLatest(int $offset, int $limit): array

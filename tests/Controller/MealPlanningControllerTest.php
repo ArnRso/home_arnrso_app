@@ -6,6 +6,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Dish;
 use App\Entity\PlannedMealItem;
+use App\Enum\DishCategory;
 use App\Enum\MealTime;
 use App\Repository\EatenMealRepository;
 use App\Repository\PlannedMealItemRepository;
@@ -48,11 +49,16 @@ class MealPlanningControllerTest extends WebTestCase
         $client = $this->createAuthenticatedClient('planning_add@example.com');
         $existing = $this->createTestDish('Planning Quiche');
 
-        $this->addDish($client, '2025-06-10', MealTime::Lunch, 'planning quiche, Planning Salade verte');
+        $this->addDishes(
+            $client,
+            '2025-06-10',
+            MealTime::Lunch,
+            ['planning quiche', 'Planning Salade verte', 'Planning  salade VERTE']
+        );
 
         $this->assertResponseRedirects('/meals/planning?week=2025-06-09#day-2025-06-10');
 
-        $this->addDish($client, '2025-06-10', MealTime::Lunch, 'Planning Quiche');
+        $this->addDishes($client, '2025-06-10', MealTime::Lunch, ['Planning Quiche']);
 
         $items = $this->getPlannedItemRepository()
             ->findBySlot(new \DateTimeImmutable('2025-06-10'), MealTime::Lunch);
@@ -70,10 +76,39 @@ class MealPlanningControllerTest extends WebTestCase
     {
         $client = $this->createAuthenticatedClient('planning_empty@example.com');
 
-        $this->addDish($client, '2025-06-17', MealTime::Dinner, ' , ');
+        $this->addDishes($client, '2025-06-17', MealTime::Dinner, [' ', '']);
         $client->followRedirect();
 
         $this->assertSelectorTextContains('.alert-error', 'Invalid request');
+    }
+
+    public function testDishPickerGroupsDishesAndMarksPlannedOnes(): void
+    {
+        $client = $this->createAuthenticatedClient('planning_picker@example.com');
+        $complete = $this->createTestDish('Picker Tartiflette');
+        $this->createTestDish('Picker Haricots verts', DishCategory::Vegetable);
+        $this->createTestPlannedItem('2025-06-25', MealTime::Dinner, $complete);
+
+        $crawler = $client->request('GET', '/meals/planning?week=2025-06-23');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('dialog#dish-picker form#dish-picker-form');
+        $this->assertSelectorExists(
+            '[data-dish-picker-group]:contains("Complete meals") input[value="Picker Tartiflette"]'
+        );
+        $this->assertSelectorExists(
+            '[data-dish-picker-group]:contains("Vegetables") input[value="Picker Haricots verts"]'
+        );
+
+        $trigger = $crawler->filter('[data-slot="2025-06-25-3"] [data-open-dish-picker]');
+        $this->assertSame('2025-06-25', $trigger->attr('data-date'));
+        $this->assertSame('3', $trigger->attr('data-time'));
+        $this->assertSame(['Picker Tartiflette'], json_decode((string) $trigger->attr('data-planned'), true));
+        $this->assertCount(
+            1,
+            $crawler->filter('[data-slot="2025-06-25-2"] [data-open-dish-picker]'),
+            'An empty slot offers a single add button'
+        );
     }
 
     public function testAddingWithInvalidCsrfTokenIsRejected(): void
@@ -159,14 +194,22 @@ class MealPlanningControllerTest extends WebTestCase
         return $client;
     }
 
-    private function addDish(KernelBrowser $client, string $date, MealTime $time, string $dish): void
+    /**
+     * Submits the dish picker as the JavaScript does once a slot is chosen.
+     *
+     * @param list<string> $dishes picked or newly typed dish names
+     */
+    private function addDishes(KernelBrowser $client, string $date, MealTime $time, array $dishes): void
     {
         $crawler = $client->request('GET', '/meals/planning?week=' . $date);
-        $form = $crawler->filter(sprintf('[data-slot="%s-%d"] form[action="/meals/planning/add"]', $date, $time->value))
-            ->form();
+        $token = $crawler->filter('#dish-picker-form input[name="_token"]')
+            ->attr('value');
 
-        $client->submit($form, [
-            'dish' => $dish,
+        $client->request('POST', '/meals/planning/add', [
+            'date' => $date,
+            'time' => $time->value,
+            'dishes' => $dishes,
+            '_token' => $token,
         ]);
     }
 

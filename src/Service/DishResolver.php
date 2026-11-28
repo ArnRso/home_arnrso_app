@@ -43,8 +43,21 @@ class DishResolver
      */
     public function splitNames(string $names): array
     {
+        return $this->uniqueNames(explode(',', $names));
+    }
+
+    /**
+     * Normalizes the names and drops the empty ones and the case-insensitive duplicates, which would otherwise be
+     * created as distinct dishes since new dishes are only flushed at the end.
+     *
+     * @param iterable<string> $names
+     *
+     * @return list<string>
+     */
+    public function uniqueNames(iterable $names): array
+    {
         $unique = [];
-        foreach (explode(',', $names) as $name) {
+        foreach ($names as $name) {
             $name = $this->normalize($name);
             if ($name !== '') {
                 $unique[mb_strtolower($name)] ??= $name;

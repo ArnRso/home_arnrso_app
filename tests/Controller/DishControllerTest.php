@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\Dish;
 use App\Enum\DishCategory;
+use App\Enum\DishKind;
 use App\Enum\MealTime;
 use App\Repository\DishRepository;
 use App\Repository\PlannedMealItemRepository;
@@ -26,13 +28,14 @@ class DishControllerTest extends WebTestCase
         $this->assertResponseRedirects('/login');
     }
 
-    public function testCreatingADish(): void
+    public function testCreatingAMealComponent(): void
     {
         $client = $this->createAuthenticatedClient('dish_new@example.com');
 
         $crawler = $client->request('GET', '/meals/dishes/new');
         $client->submit($crawler->selectButton('Save')->form(), [
             'dish[name]' => 'Dish Tiramisu',
+            'dish[kind]' => DishKind::Component->value,
             'dish[category]' => DishCategory::Dessert->value,
             'dish[notes]' => 'Recette de famille',
         ]);
@@ -41,6 +44,54 @@ class DishControllerTest extends WebTestCase
         $client->followRedirect();
         $this->assertSelectorTextContains('.alert-success', 'Dish created.');
         $this->assertSelectorExists('.dish-row:contains("Dish Tiramisu"):contains("Dessert"):contains("Never")');
+    }
+
+    public function testACompleteMealHasNoCategory(): void
+    {
+        $client = $this->createAuthenticatedClient('dish_complete@example.com');
+
+        $crawler = $client->request('GET', '/meals/dishes/new');
+        $client->submit($crawler->selectButton('Save')->form(), [
+            'dish[name]' => 'Dish Couscous',
+            'dish[kind]' => DishKind::Complete->value,
+            'dish[category]' => DishCategory::Protein->value,
+        ]);
+
+        $this->assertResponseRedirects('/meals/dishes');
+        $dish = static::getContainer()->get(DishRepository::class)->findOneBy([
+            'name' => 'Dish Couscous',
+        ]);
+        $this->assertInstanceOf(Dish::class, $dish);
+        $this->assertSame(DishKind::Complete, $dish->getKind());
+        $this->assertNull($dish->getCategory());
+    }
+
+    public function testAMealComponentRequiresACategory(): void
+    {
+        $client = $this->createAuthenticatedClient('dish_component@example.com');
+
+        $crawler = $client->request('GET', '/meals/dishes/new');
+        $client->submit($crawler->selectButton('Save')->form(), [
+            'dish[name]' => 'Dish Steak',
+            'dish[kind]' => DishKind::Component->value,
+        ]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorTextContains('.text-error', 'Pick a category for a meal component.');
+    }
+
+    public function testIndexFiltersByKind(): void
+    {
+        $client = $this->createAuthenticatedClient('dish_filter@example.com');
+        $this->createTestDish('Dish Filtre Gratin');
+        $this->createTestDish('Dish Filtre Carottes', DishCategory::Vegetable);
+
+        $client->request('GET', '/meals/dishes?kind=component');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorExists('.dish-row:contains("Dish Filtre Carottes"):contains("Vegetables")');
+        $this->assertSelectorNotExists('.dish-row:contains("Dish Filtre Gratin")');
+        $this->assertSelectorExists('a.btn-active[href="/meals/dishes?kind=component"]');
     }
 
     public function testDishNameMustBeUnique(): void

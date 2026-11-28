@@ -116,6 +116,16 @@ planning:
   eaten: Mangé
   mark_eaten: Mangé
   mark_eaten_help: Enregistrer ce repas dans le journal
+  picker:
+    title: Ajouter des plats
+    search: Rechercher ou créer un plat…
+    create: Créer
+    new_dishes: Nouveaux plats
+    no_match: Aucun plat ne correspond.
+    empty_catalogue: Le catalogue est vide, tapez un nom pour créer un plat.
+    count_one: 1 plat sélectionné
+    count_many: "%count% plats sélectionnés"
+    already_planned: Déjà prévu
   flash:
     invalid: Requête invalide, merci de réessayer.
     recorded: Repas enregistré dans le journal.
@@ -150,24 +160,34 @@ dish:
   new: Nouveau plat
   edit: Modifier le plat
   delete_confirm: Supprimer ce plat ?
+  kind:
+    all: Tous
+    complete: Repas complet
+    complete_plural: Repas complets
+    component: Morceau de repas
+    component_plural: Morceaux de repas
   category:
+    protein: Protéine
+    vegetable: Légumes
+    starch: Féculents
     starter: Entrée
-    main: Plat
-    side: Accompagnement
     dessert: Dessert
   sort:
     name: Par nom
     last_eaten: Pas mangés depuis longtemps
   list:
     name: Nom
-    category: Catégorie
+    kind: Type
     eaten_count: Fois mangé
     last_eaten: Dernière fois
     never: Jamais
     empty: Aucun plat pour le moment.
   form:
     name: Nom
+    kind: Type
     category: Catégorie
+    category_help: Uniquement pour un morceau de repas (viande + légumes, par exemple).
+    category_placeholder: —
     notes: Notes
   flash:
     created: Plat créé.
@@ -190,6 +210,17 @@ command:
     role_field: Rôle
     password_field: Mot de passe généré
     password_warning: Veuillez sauvegarder ce mot de passe en lieu sûr. Il ne sera plus affiché.
+  mcp_token:
+    created: 'Jeton MCP créé. À transmettre dans l''en-tête "Authorization: Bearer <jeton>".'
+    warning: Copiez ce jeton maintenant, il ne sera plus affiché.
+    user_not_found: Aucun utilisateur ne correspond à cet email.
+    not_found: Aucun jeton ne correspond à cet identifiant.
+    revoked: Jeton révoqué.
+    id: ID
+    email: Email
+    name: Nom
+    created_at: Créé le
+    last_used_at: Dernière utilisation
 
 # Erreurs
 error:

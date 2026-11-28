@@ -7,15 +7,22 @@ namespace App\Tests\Traits;
 use App\Entity\Dish;
 use App\Entity\EatenMeal;
 use App\Entity\PlannedMealItem;
+use App\Enum\DishCategory;
+use App\Enum\DishKind;
 use App\Enum\MealTime;
 use Doctrine\ORM\EntityManagerInterface;
 
 trait MealTestTrait
 {
-    private function createTestDish(string $name): Dish
+    /**
+     * A complete meal, or a component when a category is given.
+     */
+    private function createTestDish(string $name, ?DishCategory $category = null): Dish
     {
         $dish = new Dish();
         $dish->setName($name);
+        $dish->setKind($category instanceof DishCategory ? DishKind::Component : DishKind::Complete);
+        $dish->setCategory($category);
 
         $entityManager = $this->getEntityManager();
         $entityManager->persist($dish);

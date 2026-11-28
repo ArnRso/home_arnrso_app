@@ -13,8 +13,27 @@ enum MealTime: int
     case Lunch = 2;
     case Dinner = 3;
 
+    public static function tryFromKey(string $key): ?self
+    {
+        foreach (self::cases() as $case) {
+            if ($case->getKey() === strtolower(trim($key))) {
+                return $case;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Stable lowercase identifier ("breakfast", "lunch", "dinner") used outside the database.
+     */
+    public function getKey(): string
+    {
+        return strtolower($this->name);
+    }
+
     public function getTranslationKey(): string
     {
-        return 'meal.time.' . strtolower($this->name);
+        return 'meal.time.' . $this->getKey();
     }
 }

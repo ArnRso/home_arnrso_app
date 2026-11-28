@@ -5,10 +5,18 @@
 {% block body %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <h2 class="text-2xl font-bold">{{ 'dish.title'|trans }}</h2>
+    {% set kindParams = kind ? {kind: kind.value} : {} %}
+    {% set sortParams = sort == 'last_eaten' ? {sort: 'last_eaten'} : {} %}
     <div class="flex flex-wrap gap-2">
         <div class="join">
-            <a href="{{ path('app_dish_index') }}" class="btn join-item {{ sort == 'name' ? 'btn-active' }}">{{ 'dish.sort.name'|trans }}</a>
-            <a href="{{ path('app_dish_index', {sort: 'last_eaten'}) }}" class="btn join-item {{ sort == 'last_eaten' ? 'btn-active' }}">{{ 'dish.sort.last_eaten'|trans }}</a>
+            <a href="{{ path('app_dish_index', sortParams) }}" class="btn join-item {{ kind is null ? 'btn-active' }}">{{ 'dish.kind.all'|trans }}</a>
+            {% for dishKind in kinds %}
+                <a href="{{ path('app_dish_index', sortParams|merge({kind: dishKind.value})) }}" class="btn join-item {{ kind == dishKind ? 'btn-active' }}">{{ (dishKind.translationKey ~ '_plural')|trans }}</a>
+            {% endfor %}
+        </div>
+        <div class="join">
+            <a href="{{ path('app_dish_index', kindParams) }}" class="btn join-item {{ sort == 'name' ? 'btn-active' }}">{{ 'dish.sort.name'|trans }}</a>
+            <a href="{{ path('app_dish_index', kindParams|merge({sort: 'last_eaten'})) }}" class="btn join-item {{ sort == 'last_eaten' ? 'btn-active' }}">{{ 'dish.sort.last_eaten'|trans }}</a>
         </div>
         <a href="{{ path('app_dish_new') }}" class="btn btn-primary">{{ 'dish.new'|trans }}</a>
     </div>
@@ -20,7 +28,7 @@
             <thead>
                 <tr>
                     <th>{{ 'dish.list.name'|trans }}</th>
-                    <th>{{ 'dish.list.category'|trans }}</th>
+                    <th>{{ 'dish.list.kind'|trans }}</th>
                     <th class="text-right">{{ 'dish.list.eaten_count'|trans }}</th>
                     <th>{{ 'dish.list.last_eaten'|trans }}</th>
                     <th></th>
@@ -33,7 +41,13 @@
                             <div class="font-medium">{{ row.dish.name }}</div>
                             {% if row.dish.notes %}<div class="text-base-content/60 text-sm">{{ row.dish.notes }}</div>{% endif %}
                         </td>
-                        <td><span class="badge badge-ghost">{{ row.dish.category.translationKey|trans }}</span></td>
+                        <td>
+                            {% if row.dish.component %}
+                                <span class="badge badge-ghost">{{ row.dish.category ? row.dish.category.translationKey|trans : row.dish.kind.translationKey|trans }}</span>
+                            {% else %}
+                                <span class="badge badge-primary badge-soft">{{ row.dish.kind.translationKey|trans }}</span>
+                            {% endif %}
+                        </td>
                         <td class="text-right">{{ row.eatenCount }}</td>
                         <td>{{ row.lastEatenOn ? row.lastEatenOn|date('d/m/Y') : 'dish.list.never'|trans }}</td>
                         <td>

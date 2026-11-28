@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\Dish;
+use App\Enum\DishKind;
 use App\Form\DishType;
 use App\Repository\DishRepository;
 use App\Repository\PlannedMealItemRepository;
@@ -25,13 +26,21 @@ class DishController extends AbstractController
     }
 
     #[Route('', name: 'index', methods: ['GET'])]
-    public function index(DishRepository $dishRepository, #[MapQueryParameter] ?string $sort = null): Response
-    {
+    public function index(
+        DishRepository $dishRepository,
+        #[MapQueryParameter]
+        ?string $sort = null,
+        #[MapQueryParameter]
+        ?string $kind = null
+    ): Response {
         $sort = $sort === DishRepository::SORT_LAST_EATEN ? DishRepository::SORT_LAST_EATEN : DishRepository::SORT_NAME;
+        $dishKind = $kind === null ? null : DishKind::tryFrom($kind);
 
         return $this->render('meal/dish/index.html.twig', [
-            'rows' => $dishRepository->findAllWithStats($sort),
+            'rows' => $dishRepository->findAllWithStats($sort, $dishKind),
             'sort' => $sort,
+            'kind' => $dishKind,
+            'kinds' => DishKind::cases(),
         ]);
     }
 

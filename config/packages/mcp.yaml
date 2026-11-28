@@ -1,0 +1,18 @@
+mcp:
+    servers:
+        meals:
+            name: home-meals
+            version: 1.0.0
+            description: Gestion des repas du foyer (plats, planning hebdomadaire, journal des repas mangés)
+            instructions: |
+                Use these tools to manage the household meals.
+                Dishes are a shared catalogue; planned meals and eaten meals are independent.
+                Dates use the YYYY-MM-DD format and meal times are breakfast, lunch or dinner.
+                Unknown dish names passed to plan_dishes or log_eaten_meal are created on the fly.
+            registry: 'App\Mcp\'
+            http:
+                path: /mcp
+                # Requests are authenticated with a bearer token (see the "mcp" firewall), so the DNS rebinding
+                # protection, which only guards unauthenticated localhost servers, is not needed and would
+                # require hardcoding the production hostname.
+                allowed_hosts: false

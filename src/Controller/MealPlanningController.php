@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Entity\Dish;
 use App\Entity\EatenMeal;
 use App\Entity\PlannedMealItem;
+use App\Enum\DishCategory;
+use App\Enum\DishKind;
 use App\Enum\MealTime;
 use App\Model\Week;
 use App\Repository\DishRepository;
-use App\Repository\EatenMealRepository;
-use App\Repository\PlannedMealItemRepository;
 use App\Service\DishResolver;
 use App\Service\EatenMealRecorder;
+use App\Service\MealPlanner;
+use App\Service\WeekPlanningBuilder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockInterface;
@@ -35,8 +38,7 @@ class MealPlanningController extends AbstractController
 
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(
-        PlannedMealItemRepository $plannedMealItemRepository,
-        EatenMealRepository $eatenMealRepository,
+        WeekPlanningBuilder $weekPlanningBuilder,
         DishRepository $dishRepository,
         #[MapQueryParameter]
         ?string $week = null
@@ -45,48 +47,28 @@ class MealPlanningController extends AbstractController
             ->setTime(0, 0);
         $currentWeek = Week::fromDateString($week, $today);
 
-        /** @var array<string, array<int, array{items: list<PlannedMealItem>, eaten: EatenMeal|null}>> $slots */
-        $slots = [];
-        foreach ($currentWeek->days() as $day) {
-            foreach (MealTime::cases() as $time) {
-                $slots[$day->format('Y-m-d')][$time->value] = [
-                    'items' => [],
-                    'eaten' => null,
-                ];
-            }
-        }
-
-        foreach ($plannedMealItemRepository->findBetween($currentWeek->start, $currentWeek->end()) as $item) {
-            $slots[$item->getDate()->format('Y-m-d')][$item->getTime()->value]['items'][] = $item;
-        }
-
-        foreach ($eatenMealRepository->findBetween($currentWeek->start, $currentWeek->end()) as $eatenMeal) {
-            $date = $eatenMeal->getDate();
-            $time = $eatenMeal->getTime();
-            if ($date !== null && $time !== null) {
-                $slots[$date->format('Y-m-d')][$time->value]['eaten'] = $eatenMeal;
-            }
-        }
-
         return $this->render('meal/planning.html.twig', [
             'week' => $currentWeek,
             'today' => $today,
-            'slots' => $slots,
+            'slots' => $weekPlanningBuilder->build($currentWeek),
             'mealTimes' => MealTime::cases(),
-            'dishes' => $dishRepository->findAllOrderedByName(),
+            'dishGroups' => $this->groupDishes($dishRepository->findAllOrderedByName()),
             'csrfTokenId' => self::CSRF_TOKEN_ID,
         ]);
     }
 
+    /**
+     * Picked dishes come as "dishes[]", while "dish" holds the free text typed to create new ones.
+     */
     #[Route('/add', name: 'add', methods: ['POST'])]
-    public function add(
-        Request $request,
-        PlannedMealItemRepository $plannedMealItemRepository,
-        DishResolver $dishResolver,
-        EntityManagerInterface $entityManager
-    ): Response {
+    public function add(Request $request, DishResolver $dishResolver, MealPlanner $mealPlanner): Response
+    {
         $slot = $this->getSlotFromRequest($request);
-        $names = $dishResolver->splitNames($request->request->getString('dish'));
+        $pickedNames = array_filter($request->request->all('dishes'), is_string(...));
+        $names = $dishResolver->uniqueNames([
+            ...$pickedNames,
+            ...$dishResolver->splitNames($request->request->getString('dish')),
+        ]);
 
         if ($slot === null || $names === []) {
             $this->addFlash('error', $this->translator->trans('planning.flash.invalid'));
@@ -94,21 +76,7 @@ class MealPlanningController extends AbstractController
             return $this->redirectToWeek($slot['date'] ?? null);
         }
 
-        foreach ($names as $name) {
-            $dish = $dishResolver->resolve($name);
-
-            $alreadyPlanned = $dish->getId() !== null && $plannedMealItemRepository->findOneBy([
-                'date' => $slot['date'],
-                'time' => $slot['time'],
-                'dish' => $dish,
-            ]) !== null;
-
-            if (! $alreadyPlanned) {
-                $entityManager->persist(new PlannedMealItem($slot['date'], $slot['time'], $dish));
-            }
-        }
-
-        $entityManager->flush();
+        $mealPlanner->plan($slot['date'], $slot['time'], $names);
 
         return $this->redirectToWeek($slot['date']);
     }
@@ -179,5 +147,36 @@ class MealPlanningController extends AbstractController
             'week' => Week::containing($date)->start->format('Y-m-d'),
             '_fragment' => 'day-' . $date->format('Y-m-d'),
         ]);
+    }
+
+    /**
+     * Complete meals first, then the components by category, so that a meal can be composed group after group.
+     *
+     * @param list<Dish> $dishes ordered by name
+     *
+     * @return list<array{label: string, dishes: list<Dish>}> without empty groups
+     */
+    private function groupDishes(array $dishes): array
+    {
+        $groups = [
+            DishKind::Complete->value => [
+                'label' => DishKind::Complete->getTranslationKey() . '_plural',
+                'dishes' => [],
+            ],
+        ];
+        foreach (DishCategory::cases() as $category) {
+            $groups[$category->value] = [
+                'label' => $category->getTranslationKey(),
+                'dishes' => [],
+            ];
+        }
+
+        foreach ($dishes as $dish) {
+            $category = $dish->getCategory();
+            $groupKey = $category instanceof DishCategory ? $category->value : DishKind::Complete->value;
+            $groups[$groupKey]['dishes'][] = $dish;
+        }
+
+        return array_values(array_filter($groups, static fn (array $group): bool => $group['dishes'] !== []));
     }
 }

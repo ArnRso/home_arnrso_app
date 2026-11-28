@@ -1,6 +1,7 @@
 dish:
   validation:
     name_unique: A dish with this name already exists.
+    category_required: Pick a category for a meal component.
 
 journal:
   validation:

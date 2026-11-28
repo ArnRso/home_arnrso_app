@@ -25,4 +25,5 @@
 return [
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'cross-product-calculator' => ['path' => './assets/cross-product-calculator.js', 'entrypoint' => true],
+    'meal-planner' => ['path' => './assets/meal-planner.js', 'entrypoint' => true],
 ];

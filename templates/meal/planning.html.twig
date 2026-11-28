@@ -2,6 +2,13 @@
 
 {% block title %}{{ 'planning.title'|trans }}{% endblock %}
 
+{% block javascripts %}
+    {{ parent() }}
+    {% block importmap %}
+        {{ importmap(['app', 'meal-planner']) }}
+    {% endblock %}
+{% endblock %}
+
 {% block body %}
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
@@ -17,19 +24,14 @@
     </div>
 </div>
 
-<datalist id="dish-names">
-    {% for dish in dishes %}
-        <option value="{{ dish.name }}"></option>
-    {% endfor %}
-</datalist>
-
 <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
     {% for day in week.days %}
         {% set dayKey = day|date('Y-m-d') %}
+        {% set dayLabel = ('common.weekday.' ~ day|date('N'))|trans ~ ' ' ~ day|date('d/m') %}
         {% set isToday = dayKey == today|date('Y-m-d') %}
         <section id="day-{{ dayKey }}" class="card bg-base-100 shadow-sm {{ isToday ? 'border-primary border-2' }}">
-            <div class="card-body gap-3 p-4">
-                <h3 class="card-title">
+            <div class="card-body gap-2 p-4">
+                <h3 class="card-title mb-1">
                     {{ ('common.weekday.' ~ day|date('N'))|trans }}
                     <span class="text-base-content/60 text-sm font-normal">{{ day|date('d/m') }}</span>
                     {% if isToday %}<span class="badge badge-primary badge-sm">{{ 'planning.today'|trans }}</span>{% endif %}
@@ -37,46 +39,118 @@
 
                 {% for mealTime in mealTimes %}
                     {% set slot = slots[dayKey][mealTime.value] %}
-                    <div class="rounded-box bg-base-200 p-3" data-slot="{{ dayKey }}-{{ mealTime.value }}">
-                        <div class="mb-2 flex items-center justify-between gap-2">
+                    {% set pickerAttributes %}
+                        data-open-dish-picker
+                        data-date="{{ dayKey }}"
+                        data-time="{{ mealTime.value }}"
+                        data-title="{{ dayLabel }} · {{ mealTime.translationKey|trans }}"
+                        data-planned="{{ slot.items|map(item => item.dish.name)|json_encode }}"
+                    {% endset %}
+                    <div class="rounded-box bg-base-200 px-3 py-2" data-slot="{{ dayKey }}-{{ mealTime.value }}">
+                        <div class="flex min-h-8 items-center justify-between gap-2">
                             <h4 class="text-xs font-semibold tracking-wide uppercase opacity-70">{{ mealTime.translationKey|trans }}</h4>
-                            {% if slot.eaten %}
-                                <a href="{{ path('app_meal_journal_edit', {id: slot.eaten.id}) }}" class="badge badge-success badge-sm">✓ {{ 'planning.eaten'|trans }}</a>
-                            {% elseif slot.items is not empty %}
-                                <form method="post" action="{{ path('app_meal_planning_eaten') }}">
-                                    <input type="hidden" name="date" value="{{ dayKey }}">
-                                    <input type="hidden" name="time" value="{{ mealTime.value }}">
-                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
-                                    <button type="submit" class="btn btn-ghost btn-xs text-success" title="{{ 'planning.mark_eaten_help'|trans }}">✓ {{ 'planning.mark_eaten'|trans }}</button>
-                                </form>
-                            {% endif %}
+                            <div class="flex items-center gap-1">
+                                {% if slot.eaten %}
+                                    <a href="{{ path('app_meal_journal_edit', {id: slot.eaten.id}) }}" class="badge badge-success badge-sm">✓ {{ 'planning.eaten'|trans }}</a>
+                                {% elseif slot.items is not empty %}
+                                    <form method="post" action="{{ path('app_meal_planning_eaten') }}">
+                                        <input type="hidden" name="date" value="{{ dayKey }}">
+                                        <input type="hidden" name="time" value="{{ mealTime.value }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                                        <button type="submit" class="btn btn-ghost btn-xs text-success" title="{{ 'planning.mark_eaten_help'|trans }}">✓ {{ 'planning.mark_eaten'|trans }}</button>
+                                    </form>
+                                {% endif %}
+                                {% if slot.items is not empty %}
+                                    <button type="button" class="btn btn-ghost btn-xs btn-square" aria-label="{{ 'planning.add'|trans }}" {{ pickerAttributes }}>+</button>
+                                {% endif %}
+                            </div>
                         </div>
 
                         {% if slot.items is not empty %}
-                            <ul class="mb-2 flex flex-wrap gap-1">
+                            <ul class="mt-1 mb-1 flex flex-wrap gap-1">
                                 {% for item in slot.items %}
-                                    <li class="badge badge-outline h-auto gap-1 py-1">
+                                    <li class="badge bg-base-100 h-auto gap-1 py-1">
                                         {{ item.dish.name }}
                                         <form method="post" action="{{ path('app_meal_planning_remove', {id: item.id}) }}" class="inline-flex">
                                             <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
-                                            <button type="submit" class="cursor-pointer opacity-60 hover:opacity-100" aria-label="{{ 'planning.remove_dish'|trans({'%dish%': item.dish.name}) }}">✕</button>
+                                            <button type="submit" class="cursor-pointer opacity-50 hover:opacity-100" aria-label="{{ 'planning.remove_dish'|trans({'%dish%': item.dish.name}) }}">✕</button>
                                         </form>
                                     </li>
                                 {% endfor %}
                             </ul>
+                        {% else %}
+                            <button type="button" class="border-base-300 hover:border-primary hover:text-primary mt-1 mb-1 w-full cursor-pointer rounded-box border border-dashed py-2 text-sm opacity-70 hover:opacity-100" {{ pickerAttributes }}>
+                                + {{ 'planning.add_placeholder'|trans }}
+                            </button>
                         {% endif %}
-
-                        <form method="post" action="{{ path('app_meal_planning_add') }}" class="join w-full">
-                            <input type="hidden" name="date" value="{{ dayKey }}">
-                            <input type="hidden" name="time" value="{{ mealTime.value }}">
-                            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
-                            <input type="text" name="dish" list="dish-names" class="input input-sm join-item w-full" placeholder="{{ 'planning.add_placeholder'|trans }}" aria-label="{{ 'planning.add_placeholder'|trans }}" autocomplete="off" required>
-                            <button type="submit" class="btn btn-primary btn-sm join-item" aria-label="{{ 'planning.add'|trans }}">+</button>
-                        </form>
                     </div>
                 {% endfor %}
             </div>
         </section>
     {% endfor %}
 </div>
+
+<dialog id="dish-picker" class="modal modal-bottom sm:modal-middle">
+    <div class="modal-box flex max-h-[85vh] flex-col p-0 sm:max-w-2xl">
+        <form method="post" action="{{ path('app_meal_planning_add') }}" id="dish-picker-form" class="flex min-h-0 flex-1 flex-col">
+            <input type="hidden" name="date" value="">
+            <input type="hidden" name="time" value="">
+            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+
+            <div class="border-base-300 border-b p-4">
+                <h3 class="text-lg font-bold" data-dish-picker-title>{{ 'planning.picker.title'|trans }}</h3>
+                <label class="input mt-3 w-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0Z" /></svg>
+                    <input type="search" class="grow" placeholder="{{ 'planning.picker.search'|trans }}" aria-label="{{ 'planning.picker.search'|trans }}" autocomplete="off" data-dish-picker-search>
+                </label>
+                <button type="button" class="btn btn-sm btn-outline btn-primary mt-2 hidden" data-dish-picker-create>
+                    {{ 'planning.picker.create'|trans }} « <span data-dish-picker-create-name></span> »
+                </button>
+            </div>
+
+            <div class="min-h-0 flex-1 overflow-y-auto p-4">
+                <section class="mb-4 hidden" data-dish-picker-new-group>
+                    <h4 class="mb-2 text-xs font-semibold tracking-wide uppercase opacity-60">{{ 'planning.picker.new_dishes'|trans }}</h4>
+                    <div class="flex flex-wrap gap-2" data-dish-picker-new-list></div>
+                </section>
+
+                {% for group in dishGroups %}
+                    <section class="mb-4" data-dish-picker-group>
+                        <h4 class="mb-2 text-xs font-semibold tracking-wide uppercase opacity-60">{{ group.label|trans }}</h4>
+                        <div class="flex flex-wrap gap-2">
+                            {% for dish in group.dishes %}
+                                <label class="border-base-300 has-checked:border-primary has-checked:bg-primary/10 has-disabled:cursor-not-allowed has-disabled:opacity-50 flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm" data-dish-picker-option>
+                                    <input type="checkbox" name="dishes[]" value="{{ dish.name }}" class="checkbox checkbox-primary checkbox-xs">
+                                    <span>{{ dish.name }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endfor %}
+
+                <p class="py-6 text-center text-sm opacity-60 {{ dishGroups is empty ? '' : 'hidden' }}" data-dish-picker-empty>
+                    {{ (dishGroups is empty ? 'planning.picker.empty_catalogue' : 'planning.picker.no_match')|trans }}
+                </p>
+            </div>
+
+            <div class="border-base-300 flex items-center gap-2 border-t p-4">
+                <span class="mr-auto text-sm opacity-70" data-dish-picker-count></span>
+                <button type="button" class="btn" data-dish-picker-close>{{ 'common.cancel'|trans }}</button>
+                <button type="submit" class="btn btn-primary" data-dish-picker-submit disabled>{{ 'planning.add'|trans }}</button>
+            </div>
+        </form>
+    </div>
+    <form method="dialog" class="modal-backdrop">
+        <button>{{ 'common.close'|trans }}</button>
+    </form>
+</dialog>
+
+<template id="dish-picker-new-option">
+    <label class="border-primary bg-primary/10 flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1 text-sm" data-dish-picker-option>
+        <input type="checkbox" name="dishes[]" value="" class="checkbox checkbox-primary checkbox-xs" checked>
+        <span></span>
+    </label>
+</template>
+
+<template id="dish-picker-labels" data-count-one="{{ 'planning.picker.count_one'|trans }}" data-count-many="{{ 'planning.picker.count_many'|trans }}" data-already-planned="{{ 'planning.picker.already_planned'|trans }}"></template>
 {% endblock %}

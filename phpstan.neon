@@ -12,5 +12,6 @@ parameters:
         - '#Property App\\Entity\\Dish::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.#'
         - '#Property App\\Entity\\EatenMeal::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.#'
         - '#Property App\\Entity\\PlannedMealItem::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.#'
+        - '#Property App\\Entity\\McpAccessToken::\$id \(int\|null\) is never assigned int so it can be removed from the property type\.#'
     symfony:
         containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml

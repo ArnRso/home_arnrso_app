@@ -1,6 +1,7 @@
 dish:
   validation:
     name_unique: Un plat porte déjà ce nom.
+    category_required: Choisissez une catégorie pour un morceau de repas.
 
 journal:
   validation:

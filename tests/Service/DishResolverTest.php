@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Service;
 
-use App\Enum\DishCategory;
+use App\Enum\DishKind;
 use App\Service\DishResolver;
 use App\Tests\Traits\MealTestTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -30,7 +30,8 @@ class DishResolverTest extends KernelTestCase
 
         $this->assertNull($dish->getId());
         $this->assertSame('Resolver Gratin dauphinois', $dish->getName());
-        $this->assertSame(DishCategory::Main, $dish->getCategory());
+        $this->assertSame(DishKind::Complete, $dish->getKind());
+        $this->assertNull($dish->getCategory());
         $this->assertTrue($this->getEntityManager()->contains($dish));
     }
 

@@ -67,6 +67,25 @@ Select role (default: USER): ADMIN
 [WARNING] Please save this password securely. It will not be shown again.
 ```
 
+## Serveur MCP (gestion des repas)
+
+L'application expose un serveur [MCP](https://modelcontextprotocol.io/) en HTTP sur `/mcp` (bundle `symfony/mcp-bundle`) pour gérer les plats, le planning et le journal des repas depuis un assistant (Claude, etc.).
+
+Outils disponibles : `list_dishes`, `create_dish`, `update_dish`, `get_week_planning`, `plan_dishes`, `unplan_dish`, `mark_planned_meal_as_eaten`, `list_eaten_meals`, `log_eaten_meal`. Aucun outil ne supprime de plat ni d'entrée du journal.
+
+L'accès est protégé par un jeton personnel, à transmettre dans l'en-tête `Authorization: Bearer <jeton>`. Seul un hash du jeton est stocké.
+
+```bash
+php bin/console app:mcp:create-token <email> "<nom du client>"   # Affiche le jeton une seule fois
+php bin/console app:mcp:list-tokens                               # Liste les jetons et leur dernière utilisation
+php bin/console app:mcp:revoke-token <id>                         # Révoque un jeton
+```
+
+Exemple avec Claude Code :
+```bash
+claude mcp add --transport http repas https://<domaine>/mcp --header "Authorization: Bearer <jeton>"
+```
+
 ## Tests
 
 Exécuter les tests :

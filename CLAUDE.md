@@ -92,8 +92,13 @@ src/
 ├── Command/          # Commandes console
 ├── Controller/       # Contrôleurs HTTP
 ├── Entity/           # Entités Doctrine
+├── Enum/             # Enums métier (MealTime, DishKind, DishCategory…)
+├── Form/             # Types de formulaires Symfony
+├── Mcp/              # Outils MCP (#[McpTool]), qui délèguent aux services métier
+├── Model/            # Objets valeur (Week…)
 ├── Repository/       # Repositories Doctrine
-└── Service/          # Services métier (si nécessaire)
+├── Security/         # Authentification (jetons MCP)
+└── Service/          # Services métier partagés par les contrôleurs et le MCP
 
 tests/
 ├── Command/          # Tests des commandes
@@ -210,6 +215,10 @@ vendor/bin/phpstan analyse                 # Analyse statique
 vendor/bin/rector process --dry-run        # Vérifier les modernisations Rector
 vendor/bin/ecs check                       # Vérifier le code style
 vendor/bin/ecs check --fix                 # Corriger le code style
+
+# MCP (outils dans src/Mcp/, endpoint /mcp protégé par jeton)
+php bin/console debug:mcp                  # Lister les outils exposés
+php bin/console app:mcp:create-token <email> [nom] # Créer un jeton d'accès MCP
 
 # Assets
 php bin/console tailwind:build --watch     # Compiler Tailwind/daisyUI en continu

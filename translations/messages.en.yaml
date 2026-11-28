@@ -116,6 +116,16 @@ planning:
   eaten: Eaten
   mark_eaten: Eaten
   mark_eaten_help: Record this meal in the journal
+  picker:
+    title: Add dishes
+    search: Search or create a dish…
+    create: Create
+    new_dishes: New dishes
+    no_match: No dish matches.
+    empty_catalogue: The catalogue is empty, type a name to create a dish.
+    count_one: 1 dish selected
+    count_many: "%count% dishes selected"
+    already_planned: Already planned
   flash:
     invalid: Invalid request, please try again.
     recorded: Meal recorded in the journal.
@@ -150,24 +160,34 @@ dish:
   new: New dish
   edit: Edit dish
   delete_confirm: Delete this dish?
+  kind:
+    all: All
+    complete: Complete meal
+    complete_plural: Complete meals
+    component: Meal component
+    component_plural: Meal components
   category:
+    protein: Protein
+    vegetable: Vegetables
+    starch: Starch
     starter: Starter
-    main: Main course
-    side: Side dish
     dessert: Dessert
   sort:
     name: By name
     last_eaten: Not eaten for a while
   list:
     name: Name
-    category: Category
+    kind: Type
     eaten_count: Times eaten
     last_eaten: Last time
     never: Never
     empty: No dish yet.
   form:
     name: Name
+    kind: Type
     category: Category
+    category_help: Only for a meal component (meat + vegetables, for instance).
+    category_placeholder: —
     notes: Notes
   flash:
     created: Dish created.
@@ -190,6 +210,17 @@ command:
     role_field: Role
     password_field: Generated Password
     password_warning: Please save this password securely. It will not be shown again.
+  mcp_token:
+    created: 'MCP token created. Send it in the "Authorization: Bearer <token>" header.'
+    warning: Copy this token now, it will not be shown again.
+    user_not_found: No user matches this email.
+    not_found: No token matches this id.
+    revoked: Token revoked.
+    id: ID
+    email: Email
+    name: Name
+    created_at: Created at
+    last_used_at: Last used at
 
 # Errors
 error:

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repository;
 
 use App\Entity\Dish;
+use App\Enum\DishKind;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -50,12 +51,17 @@ class DishRepository extends ServiceEntityRepository
      *
      * @return list<array{dish: Dish, eatenCount: int, lastEatenOn: string|null}>
      */
-    public function findAllWithStats(string $sort = self::SORT_NAME): array
+    public function findAllWithStats(string $sort = self::SORT_NAME, ?DishKind $kind = null): array
     {
         $queryBuilder = $this->createQueryBuilder('d')
             ->select('d AS dish', 'COUNT(m.id) AS eatenCount', 'MAX(m.date) AS lastEatenOn')
             ->leftJoin('d.eatenMeals', 'm')
             ->groupBy('d.id');
+
+        if ($kind instanceof DishKind) {
+            $queryBuilder->andWhere('d.kind = :kind')
+                ->setParameter('kind', $kind);
+        }
 
         if ($sort === self::SORT_LAST_EATEN) {
             $queryBuilder->orderBy('lastEatenOn', 'ASC');
