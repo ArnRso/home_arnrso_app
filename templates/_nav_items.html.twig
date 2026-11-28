@@ -1,0 +1,22 @@
+<li>
+    <details>
+        <summary>{{ 'nav.meals'|trans }}</summary>
+        <ul class="bg-base-100 rounded-box z-10 w-64 p-2">
+            <li><a href="{{ path('app_meal_planning_index') }}">{{ 'planning.title'|trans }}</a></li>
+            <li><a href="{{ path('app_meal_journal_index') }}">{{ 'journal.title'|trans }}</a></li>
+            <li><a href="{{ path('app_dish_index') }}">{{ 'dish.title'|trans }}</a></li>
+        </ul>
+    </details>
+</li>
+<li>
+    <details>
+        <summary>{{ 'nav.tools'|trans }}</summary>
+        <ul class="bg-base-100 rounded-box z-10 w-64 p-2">
+            <li><a href="{{ path('app_tool_cross_product') }}">{{ 'tool.cross_product.title'|trans }}</a></li>
+            <li><a href="{{ path('app_tool_tampon_tracker') }}">{{ 'tool.tampon_tracker.title'|trans }}</a></li>
+            {% if is_granted('ROLE_ADMIN') %}
+                <li><a href="{{ path('app_admin_users_index') }}">{{ 'nav.user_management'|trans }}</a></li>
+            {% endif %}
+        </ul>
+    </details>
+</li>

@@ -88,7 +88,7 @@ class UserManagementControllerTest extends WebTestCase
 
         $crawler = $client->followRedirect();
 
-        $this->assertSelectorExists('.alert-danger:contains("valid email")');
+        $this->assertSelectorExists('.alert-error:contains("valid email")');
     }
 
     public function testAdminSeesUserManagementInToolsDropdown(): void

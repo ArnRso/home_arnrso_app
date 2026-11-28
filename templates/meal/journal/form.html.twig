@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = eatenMeal.id ? 'journal.edit' : 'journal.new' %}
+
+{% block title %}{{ heading|trans }}{% endblock %}
+
+{% block body %}
+<div class="card bg-base-100 mx-auto max-w-3xl shadow-sm">
+    <div class="card-body">
+        <h2 class="card-title text-2xl">{{ heading|trans }}</h2>
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-2'}}) }}
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {{ form_row(form.date) }}
+                {{ form_row(form.time) }}
+            </div>
+            {{ form_row(form.dishes) }}
+            {{ form_row(form.newDishes) }}
+            {{ form_row(form.notes) }}
+
+            <div class="mt-2 flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ 'common.save'|trans }}</button>
+                <a href="{{ path('app_meal_journal_index') }}" class="btn">{{ 'common.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

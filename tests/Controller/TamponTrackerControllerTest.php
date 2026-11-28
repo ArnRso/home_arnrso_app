@@ -63,7 +63,7 @@ class TamponTrackerControllerTest extends WebTestCase
         $crawler = $client->followRedirect();
 
         $this->assertSelectorTextContains('.alert-success', 'Tampon inserted');
-        $this->assertSelectorExists('.badge.bg-success:contains("Inserted")');
+        $this->assertSelectorExists('.badge.badge-success:contains("Inserted")');
     }
 
     public function testRemoveTamponAction(): void
@@ -86,7 +86,7 @@ class TamponTrackerControllerTest extends WebTestCase
         $crawler = $client->followRedirect();
 
         $this->assertSelectorTextContains('.alert-warning', 'No tampon');
-        $this->assertSelectorExists('.badge.bg-warning:contains("Removed")');
+        $this->assertSelectorExists('.badge.badge-warning:contains("Removed")');
     }
 
     public function testHistoryShowsMultipleEvents(): void
@@ -110,7 +110,7 @@ class TamponTrackerControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('h5:contains("History")');
-        $this->assertCount(3, $crawler->filter('.list-group-item'));
+        $this->assertCount(3, $crawler->filter('.list-row'));
     }
 
     public function testTamponTrackerInToolsDropdown(): void
@@ -123,7 +123,7 @@ class TamponTrackerControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/tools/tampon-tracker');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#toolsDropdown');
-        $this->assertSelectorExists('a.dropdown-item[href="/tools/tampon-tracker"]');
+        $this->assertSelectorExists('.navbar summary:contains("Tools")');
+        $this->assertSelectorExists('.navbar a[href="/tools/tampon-tracker"]');
     }
 }

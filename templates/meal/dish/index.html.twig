@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'dish.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-2xl font-bold">{{ 'dish.title'|trans }}</h2>
+    <div class="flex flex-wrap gap-2">
+        <div class="join">
+            <a href="{{ path('app_dish_index') }}" class="btn join-item {{ sort == 'name' ? 'btn-active' }}">{{ 'dish.sort.name'|trans }}</a>
+            <a href="{{ path('app_dish_index', {sort: 'last_eaten'}) }}" class="btn join-item {{ sort == 'last_eaten' ? 'btn-active' }}">{{ 'dish.sort.last_eaten'|trans }}</a>
+        </div>
+        <a href="{{ path('app_dish_new') }}" class="btn btn-primary">{{ 'dish.new'|trans }}</a>
+    </div>
+</div>
+
+<div class="card bg-base-100 shadow-sm">
+    <div class="card-body overflow-x-auto">
+        <table class="table table-zebra">
+            <thead>
+                <tr>
+                    <th>{{ 'dish.list.name'|trans }}</th>
+                    <th>{{ 'dish.list.category'|trans }}</th>
+                    <th class="text-right">{{ 'dish.list.eaten_count'|trans }}</th>
+                    <th>{{ 'dish.list.last_eaten'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr class="dish-row">
+                        <td>
+                            <div class="font-medium">{{ row.dish.name }}</div>
+                            {% if row.dish.notes %}<div class="text-base-content/60 text-sm">{{ row.dish.notes }}</div>{% endif %}
+                        </td>
+                        <td><span class="badge badge-ghost">{{ row.dish.category.translationKey|trans }}</span></td>
+                        <td class="text-right">{{ row.eatenCount }}</td>
+                        <td>{{ row.lastEatenOn ? row.lastEatenOn|date('d/m/Y') : 'dish.list.never'|trans }}</td>
+                        <td>
+                            <div class="flex justify-end gap-1">
+                                <a href="{{ path('app_dish_edit', {id: row.dish.id}) }}" class="btn btn-ghost btn-xs">{{ 'common.edit'|trans }}</a>
+                                <form method="post" action="{{ path('app_dish_delete', {id: row.dish.id}) }}" onsubmit="return confirm('{{ 'dish.delete_confirm'|trans|e('js') }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_dish_' ~ row.dish.id) }}">
+                                    {% if row.eatenCount == 0 %}
+                                        <button type="submit" class="btn btn-ghost btn-xs text-error">{{ 'common.delete'|trans }}</button>
+                                    {% else %}
+                                        <span class="tooltip tooltip-left" data-tip="{{ 'dish.flash.used_in_journal'|trans }}">
+                                            <button type="submit" class="btn btn-ghost btn-xs" disabled>{{ 'common.delete'|trans }}</button>
+                                        </span>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">{{ 'dish.list.empty'|trans }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -47,7 +47,6 @@ class ToolControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/tools/cross-product');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('#toolsDropdown');
-        $this->assertSelectorTextContains('#toolsDropdown', 'Tools');
+        $this->assertSelectorExists('.navbar summary:contains("Tools")');
     }
 }

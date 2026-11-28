@@ -30,6 +30,9 @@ RUN rm -f vendor/composer/platform_check.php
 # Import AssetMapper assets
 RUN php bin/console importmap:install
 
+# Build Tailwind CSS (daisyUI)
+RUN php bin/console tailwind:build --minify
+
 # Compile AssetMapper manifest
 RUN php bin/console asset-map:compile
 

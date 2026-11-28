@@ -28,13 +28,16 @@
 
 ### Frontend et Assets
 - **AssetMapper** pour la gestion des assets (pas de Webpack Encore)
-- **Bootstrap 5** uniquement pour le style
+- **Tailwind CSS 4 + daisyUI 5** uniquement pour le style, via `symfonycasts/tailwind-bundle` (binaire autonome, pas de Node)
+  - Point d'entrée : `assets/styles/app.css` (import Tailwind + plugin `assets/styles/daisyui.mjs`)
+  - Compilation : `php bin/console tailwind:build` (`--watch` en dev, `--minify` en prod)
+  - Thème de formulaire Symfony : `templates/form/daisyui_layout.html.twig`
 - **INTERDICTION ABSOLUE** :
-  - ❌ Pas de CSS personnalisé (ni dans des fichiers, ni inline)
+  - ❌ Pas de CSS personnalisé (ni règles dans `app.css`, ni styles inline)
   - ❌ Pas de Stimulus
   - ❌ Pas de Turbo
   - ❌ Pas de frameworks JS (React, Vue, etc.)
-- Utiliser uniquement les classes utilitaires Bootstrap
+- Utiliser uniquement les composants daisyUI et les classes utilitaires Tailwind
 
 ### Outils de Qualité de Code
 
@@ -140,17 +143,17 @@ tests/
 ## Interdictions Strictes
 
 ### CSS et Styles
-- ❌ JAMAIS de fichiers CSS personnalisés
+- ❌ JAMAIS de fichiers CSS personnalisés (`assets/styles/app.css` ne contient que l'import Tailwind et le plugin daisyUI)
 - ❌ JAMAIS de styles inline dans les templates
 - ❌ JAMAIS de SASS/SCSS
-- ✅ Utiliser uniquement les classes Bootstrap
+- ✅ Utiliser uniquement les composants daisyUI et les utilitaires Tailwind
 
 ### JavaScript
 - ❌ JAMAIS de Stimulus
 - ❌ JAMAIS de Turbo
 - ❌ JAMAIS de frameworks frontend (React, Vue, Angular, etc.)
 - ✅ JavaScript vanilla si absolument nécessaire
-- ✅ Bootstrap JavaScript (inclus via AssetMapper)
+- ✅ Préférer les composants daisyUI sans JS (`<details>` pour les dropdowns, etc.)
 
 ### Sécurité
 - ❌ JAMAIS de mots de passe en clair
@@ -165,10 +168,11 @@ tests/
 - Tous les templates étendent `base.html.twig`
 - Utiliser les blocks Symfony standard : `title`, `body`, `stylesheets`, `javascripts`
 
-### Classes Bootstrap à Privilégier
-- Layout : `.container`, `.row`, `.col-*`
-- Composants : `.card`, `.btn`, `.form-control`, `.alert`, `.badge`
-- Utilitaires : `.mt-*`, `.mb-*`, `.p-*`, `.text-*`, `.d-*`, `.justify-content-*`
+### Classes à Privilégier
+- Le `<main class="container mx-auto px-4 py-8">` et les messages flash (`success`, `error`) sont gérés par `base.html.twig`
+- Composants daisyUI : `card`, `btn`, `input`, `select`, `textarea`, `fieldset`, `alert`, `badge`, `table`, `menu`, `join`
+- Utilitaires Tailwind : `flex`, `grid`, `gap-*`, `mt-*`, `p-*`, `max-w-*`, `text-*`, responsive `md:`/`lg:`
+- Couleurs via les variables de thème daisyUI (`bg-base-100`, `text-base-content/70`, `btn-primary`…), jamais de couleurs en dur
 
 ### Exemple de Template Conforme
 ```twig
@@ -177,17 +181,11 @@ tests/
 {% block title %}Mon Titre{% endblock %}
 
 {% block body %}
-<div class="container">
-    <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <div class="card mt-5">
-                <div class="card-body">
-                    <h1 class="card-title">Titre</h1>
-                    <p class="card-text">Contenu</p>
-                    <button class="btn btn-primary">Action</button>
-                </div>
-            </div>
-        </div>
+<div class="card bg-base-100 mx-auto max-w-2xl shadow-sm">
+    <div class="card-body">
+        <h1 class="card-title">Titre</h1>
+        <p>Contenu</p>
+        <button class="btn btn-primary">Action</button>
     </div>
 </div>
 {% endblock %}
@@ -214,6 +212,7 @@ vendor/bin/ecs check                       # Vérifier le code style
 vendor/bin/ecs check --fix                 # Corriger le code style
 
 # Assets
+php bin/console tailwind:build --watch     # Compiler Tailwind/daisyUI en continu
 php bin/console importmap:require <package> # Ajouter un package
 php bin/console importmap:remove <package>  # Retirer un package
 ```
@@ -223,6 +222,6 @@ php bin/console importmap:remove <package>  # Retirer un package
 1. **Respecter les principes SOLID**
 2. **Rester simple** : Ne pas sur-ingénier
 3. **Utiliser Symfony** : Suivre les conventions Symfony
-4. **Bootstrap uniquement** : Pas de CSS custom
+4. **daisyUI + Tailwind uniquement** : Pas de CSS custom
 5. **Tester** : Écrire des tests pour valider le comportement
 6. **Qualité** : PHPStan niveau 8 et ECS doivent passer

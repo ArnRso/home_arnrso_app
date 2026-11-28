@@ -3,50 +3,40 @@
 {% block title %}{{ 'auth.login.title'|trans }}{% endblock %}
 
 {% block body %}
-<div class="container">
-    <div class="row justify-content-center mt-5">
-        <div class="col-md-6 col-lg-4">
-            <div class="card shadow">
-                <div class="card-body">
-                    <h1 class="card-title text-center mb-4">{{ 'auth.login.heading'|trans }}</h1>
+<div class="card bg-base-100 mx-auto mt-8 max-w-sm shadow-sm">
+    <div class="card-body">
+        <h1 class="card-title mb-2 justify-center text-2xl">{{ 'auth.login.heading'|trans }}</h1>
 
-                    {% if error %}
-                        <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                    {% endif %}
+        {% if error %}
+            <div role="alert" class="alert alert-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
 
-                    {% if app.user %}
-                        <div class="alert alert-info">
-                            {{ 'auth.login.logged_in_as'|trans }} {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}" class="alert-link">{{ 'auth.logout'|trans }}</a>
-                        </div>
-                    {% endif %}
-
-                    <form method="post">
-                        <div class="mb-3">
-                            <label for="username" class="form-label">{{ 'auth.login.email'|trans }}</label>
-                            <input type="email" value="{{ last_username }}" name="_username" id="username" class="form-control" autocomplete="email" required autofocus>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="password" class="form-label">{{ 'auth.login.password'|trans }}</label>
-                            <input type="password" name="_password" id="password" class="form-control" autocomplete="current-password" required>
-                        </div>
-
-                        <div class="mb-3 form-check">
-                            <input type="checkbox" name="_remember_me" id="remember_me" class="form-check-input">
-                            <label for="remember_me" class="form-check-label">{{ 'auth.login.remember_me'|trans }}</label>
-                        </div>
-
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                        <div class="d-grid">
-                            <button class="btn btn-primary" type="submit">
-                                {{ 'auth.login.sign_in'|trans }}
-                            </button>
-                        </div>
-                    </form>
-                </div>
+        {% if app.user %}
+            <div role="alert" class="alert alert-info">
+                <span>{{ 'auth.login.logged_in_as'|trans }} {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}" class="link">{{ 'auth.logout'|trans }}</a></span>
             </div>
-        </div>
+        {% endif %}
+
+        <form method="post" class="flex flex-col gap-4">
+            <fieldset class="fieldset">
+                <label for="username" class="fieldset-legend">{{ 'auth.login.email'|trans }}</label>
+                <input type="email" value="{{ last_username }}" name="_username" id="username" class="input w-full" autocomplete="email" required autofocus>
+
+                <label for="password" class="fieldset-legend">{{ 'auth.login.password'|trans }}</label>
+                <input type="password" name="_password" id="password" class="input w-full" autocomplete="current-password" required>
+
+                <label class="label mt-2">
+                    <input type="checkbox" name="_remember_me" id="remember_me" class="checkbox checkbox-sm">
+                    {{ 'auth.login.remember_me'|trans }}
+                </label>
+            </fieldset>
+
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+            <button class="btn btn-primary w-full" type="submit">
+                {{ 'auth.login.sign_in'|trans }}
+            </button>
+        </form>
     </div>
 </div>
 {% endblock %}

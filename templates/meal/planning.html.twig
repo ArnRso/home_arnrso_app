@@ -1,0 +1,82 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'planning.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <div>
+        <h2 class="text-2xl font-bold">{{ 'planning.title'|trans }}</h2>
+        <p class="text-base-content/70">
+            {{ 'planning.week_range'|trans({'%start%': week.start|date('d/m/Y'), '%end%': week.end|date('d/m/Y')}) }}
+        </p>
+    </div>
+    <div class="join">
+        <a href="{{ path('app_meal_planning_index', {week: week.previous.start|date('Y-m-d')}) }}" class="btn join-item" aria-label="{{ 'planning.previous_week'|trans }}">‹</a>
+        <a href="{{ path('app_meal_planning_index') }}" class="btn join-item">{{ 'planning.this_week'|trans }}</a>
+        <a href="{{ path('app_meal_planning_index', {week: week.next.start|date('Y-m-d')}) }}" class="btn join-item" aria-label="{{ 'planning.next_week'|trans }}">›</a>
+    </div>
+</div>
+
+<datalist id="dish-names">
+    {% for dish in dishes %}
+        <option value="{{ dish.name }}"></option>
+    {% endfor %}
+</datalist>
+
+<div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+    {% for day in week.days %}
+        {% set dayKey = day|date('Y-m-d') %}
+        {% set isToday = dayKey == today|date('Y-m-d') %}
+        <section id="day-{{ dayKey }}" class="card bg-base-100 shadow-sm {{ isToday ? 'border-primary border-2' }}">
+            <div class="card-body gap-3 p-4">
+                <h3 class="card-title">
+                    {{ ('common.weekday.' ~ day|date('N'))|trans }}
+                    <span class="text-base-content/60 text-sm font-normal">{{ day|date('d/m') }}</span>
+                    {% if isToday %}<span class="badge badge-primary badge-sm">{{ 'planning.today'|trans }}</span>{% endif %}
+                </h3>
+
+                {% for mealTime in mealTimes %}
+                    {% set slot = slots[dayKey][mealTime.value] %}
+                    <div class="rounded-box bg-base-200 p-3" data-slot="{{ dayKey }}-{{ mealTime.value }}">
+                        <div class="mb-2 flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-semibold tracking-wide uppercase opacity-70">{{ mealTime.translationKey|trans }}</h4>
+                            {% if slot.eaten %}
+                                <a href="{{ path('app_meal_journal_edit', {id: slot.eaten.id}) }}" class="badge badge-success badge-sm">✓ {{ 'planning.eaten'|trans }}</a>
+                            {% elseif slot.items is not empty %}
+                                <form method="post" action="{{ path('app_meal_planning_eaten') }}">
+                                    <input type="hidden" name="date" value="{{ dayKey }}">
+                                    <input type="hidden" name="time" value="{{ mealTime.value }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                                    <button type="submit" class="btn btn-ghost btn-xs text-success" title="{{ 'planning.mark_eaten_help'|trans }}">✓ {{ 'planning.mark_eaten'|trans }}</button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        {% if slot.items is not empty %}
+                            <ul class="mb-2 flex flex-wrap gap-1">
+                                {% for item in slot.items %}
+                                    <li class="badge badge-outline h-auto gap-1 py-1">
+                                        {{ item.dish.name }}
+                                        <form method="post" action="{{ path('app_meal_planning_remove', {id: item.id}) }}" class="inline-flex">
+                                            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                                            <button type="submit" class="cursor-pointer opacity-60 hover:opacity-100" aria-label="{{ 'planning.remove_dish'|trans({'%dish%': item.dish.name}) }}">✕</button>
+                                        </form>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+
+                        <form method="post" action="{{ path('app_meal_planning_add') }}" class="join w-full">
+                            <input type="hidden" name="date" value="{{ dayKey }}">
+                            <input type="hidden" name="time" value="{{ mealTime.value }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token(csrfTokenId) }}">
+                            <input type="text" name="dish" list="dish-names" class="input input-sm join-item w-full" placeholder="{{ 'planning.add_placeholder'|trans }}" aria-label="{{ 'planning.add_placeholder'|trans }}" autocomplete="off" required>
+                            <button type="submit" class="btn btn-primary btn-sm join-item" aria-label="{{ 'planning.add'|trans }}">+</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,41 +12,40 @@
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
-    <body>
+    <body class="min-h-screen bg-base-200">
         {% if app.user %}
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-            <div class="container">
-                <a class="navbar-brand" href="{{ path('app_home') }}">{{ 'nav.brand'|trans }}</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="{{ 'nav.toggle'|trans }}">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="toolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                {{ 'nav.tools'|trans }}
-                            </a>
-                            <ul class="dropdown-menu" aria-labelledby="toolsDropdown">
-                                <li><a class="dropdown-item" href="{{ path('app_tool_cross_product') }}">{{ 'tool.cross_product.title'|trans }}</a></li>
-                                <li><a class="dropdown-item" href="{{ path('app_tool_tampon_tracker') }}">{{ 'tool.tampon_tracker.title'|trans }}</a></li>
-                                {% if is_granted('ROLE_ADMIN') %}
-                                    <li><hr class="dropdown-divider"></li>
-                                    <li><a class="dropdown-item" href="{{ path('app_admin_users_index') }}">{{ 'nav.user_management'|trans }}</a></li>
-                                {% endif %}
-                            </ul>
-                        </li>
+        <nav class="navbar bg-base-100 shadow-sm">
+            <div class="navbar-start">
+                <details class="dropdown lg:hidden">
+                    <summary class="btn btn-ghost" aria-label="{{ 'nav.toggle'|trans }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                    </summary>
+                    <ul class="menu dropdown-content bg-base-100 rounded-box z-10 mt-3 w-64 p-2 shadow">
+                        {{ include('_nav_items.html.twig') }}
                     </ul>
-                    <div class="d-flex align-items-center">
-                        <span class="navbar-text me-3">
-                            {{ 'nav.hello'|trans }} {{ app.user.userIdentifier }}
-                        </span>
-                        <a href="{{ path('app_logout') }}" class="btn btn-outline-light btn-sm">{{ 'nav.logout'|trans }}</a>
-                    </div>
-                </div>
+                </details>
+                <a class="btn btn-ghost text-xl" href="{{ path('app_home') }}">{{ 'nav.brand'|trans }}</a>
+            </div>
+            <div class="navbar-center hidden lg:flex">
+                <ul class="menu menu-horizontal px-1">
+                    {{ include('_nav_items.html.twig') }}
+                </ul>
+            </div>
+            <div class="navbar-end gap-3">
+                <span class="hidden text-sm sm:inline">{{ 'nav.hello'|trans }} {{ app.user.userIdentifier }}</span>
+                <a href="{{ path('app_logout') }}" class="btn btn-outline btn-sm">{{ 'nav.logout'|trans }}</a>
             </div>
         </nav>
         {% endif %}
 
-        {% block body %}{% endblock %}
+        <main class="container mx-auto px-4 py-8">
+            {% for type, alertClass in {success: 'alert-success', error: 'alert-error'} %}
+                {% for message in app.flashes(type) %}
+                    <div role="alert" class="alert {{ alertClass }} mb-4">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>

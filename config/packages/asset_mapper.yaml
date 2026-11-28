@@ -3,6 +3,9 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+        # Plugins daisyUI chargés par le binaire Tailwind à la compilation, inutiles côté navigateur.
+        excluded_patterns:
+            - '*/assets/styles/daisyui*.mjs'
         missing_import_mode: strict
 
 when@prod:

@@ -1,0 +1,8 @@
+dish:
+  validation:
+    name_unique: Un plat porte déjà ce nom.
+
+journal:
+  validation:
+    slot_unique: Un repas est déjà enregistré pour ce jour et ce moment.
+    dishes_required: Choisissez ou saisissez au moins un plat.

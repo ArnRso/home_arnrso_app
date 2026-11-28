@@ -8,13 +8,13 @@ document.addEventListener('DOMContentLoaded', function() {
     const resultX = document.getElementById('resultX');
 
     function hideError() {
-        errorMessage.classList.add('d-none');
+        errorMessage.classList.add('hidden');
         errorMessage.textContent = '';
     }
 
     function showError(message) {
         errorMessage.textContent = message;
-        errorMessage.classList.remove('d-none');
+        errorMessage.classList.remove('hidden');
     }
 
     function calculateCrossProduct() {

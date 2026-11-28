@@ -1,0 +1,8 @@
+dish:
+  validation:
+    name_unique: A dish with this name already exists.
+
+journal:
+  validation:
+    slot_unique: A meal is already recorded for this day and time.
+    dishes_required: Pick or type at least one dish.

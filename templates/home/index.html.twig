@@ -3,16 +3,10 @@
 {% block title %}{{ 'home.title'|trans }}{% endblock %}
 
 {% block body %}
-<div class="container">
-    <div class="row justify-content-center mt-5">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-body">
-                    <h1 class="card-title">{{ 'home.welcome'|trans }}</h1>
-                    <p class="card-text">{{ 'home.logged_in_as'|trans }} {{ app.user.userIdentifier }}</p>
-                </div>
-            </div>
-        </div>
+<div class="card bg-base-100 mx-auto max-w-2xl shadow-sm">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">{{ 'home.welcome'|trans }}</h1>
+        <p>{{ 'home.logged_in_as'|trans }} {{ app.user.userIdentifier }}</p>
     </div>
 </div>
 {% endblock %}

@@ -2,6 +2,7 @@
 nav:
   brand: Application
   tools: Tools
+  meals: Meals
   toggle: Toggle navigation
   hello: Hello,
   logout: Logout
@@ -82,7 +83,97 @@ tool:
 common:
   close: Close
   cancel: Cancel
+  save: Save
+  edit: Edit
+  delete: Delete
   welcome: Welcome!
+  weekday:
+    1: Monday
+    2: Tuesday
+    3: Wednesday
+    4: Thursday
+    5: Friday
+    6: Saturday
+    7: Sunday
+
+# Meals
+meal:
+  time:
+    breakfast: Breakfast
+    lunch: Lunch
+    dinner: Dinner
+
+planning:
+  title: Menu planning
+  week_range: "Week from %start% to %end%"
+  previous_week: Previous week
+  next_week: Next week
+  this_week: This week
+  today: Today
+  add: Add
+  add_placeholder: Add a dish…
+  remove_dish: "Remove %dish%"
+  eaten: Eaten
+  mark_eaten: Eaten
+  mark_eaten_help: Record this meal in the journal
+  flash:
+    invalid: Invalid request, please try again.
+    recorded: Meal recorded in the journal.
+
+journal:
+  title: Meal journal
+  new: Log a meal
+  edit: Edit meal
+  newer: Newer
+  older: Older
+  delete_confirm: Delete this meal from the journal?
+  list:
+    date: Date
+    time: Time
+    dishes: Dishes
+    notes: Notes
+    empty: No meal recorded yet.
+  form:
+    date: Date
+    time: Time
+    dishes: Dishes
+    new_dishes: Other dishes
+    new_dishes_help: Dishes missing from the list, separated by commas. They will be added to the catalogue.
+    notes: Notes
+  flash:
+    created: Meal recorded.
+    updated: Meal updated.
+    deleted: Meal deleted.
+
+dish:
+  title: Dishes
+  new: New dish
+  edit: Edit dish
+  delete_confirm: Delete this dish?
+  category:
+    starter: Starter
+    main: Main course
+    side: Side dish
+    dessert: Dessert
+  sort:
+    name: By name
+    last_eaten: Not eaten for a while
+  list:
+    name: Name
+    category: Category
+    eaten_count: Times eaten
+    last_eaten: Last time
+    never: Never
+    empty: No dish yet.
+  form:
+    name: Name
+    category: Category
+    notes: Notes
+  flash:
+    created: Dish created.
+    updated: Dish updated.
+    deleted: Dish deleted.
+    used_in_journal: This dish appears in the meal journal and cannot be deleted.
 
 # Commands
 command:
@@ -103,3 +194,4 @@ command:
 # Errors
 error:
   invalid_action: Invalid action
+  invalid_csrf: Invalid security token, please try again.

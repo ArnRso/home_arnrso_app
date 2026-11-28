@@ -1,12 +1,12 @@
 # Application Symfony 8.0
 
-Application web construite avec Symfony 8.0, utilisant Bootstrap pour le style et SQLite comme base de données.
+Application web construite avec Symfony 8.0, utilisant Tailwind CSS et daisyUI pour le style et SQLite comme base de données.
 
 ## Caractéristiques
 
 - **Symfony 8.0** avec configuration webapp complète
 - **Base de données SQLite** pour faciliter le développement
-- **Bootstrap 5** via AssetMapper (pas de CSS personnalisé)
+- **Tailwind CSS 4 + daisyUI 5** via AssetMapper et symfonycasts/tailwind-bundle (pas de CSS personnalisé)
 - **Authentification** avec formulaire de login
 - **Rôles utilisateur** : USER et ADMIN
 - **Tests automatisés** avec PHPUnit

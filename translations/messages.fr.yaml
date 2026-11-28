@@ -2,6 +2,7 @@
 nav:
   brand: Application
   tools: Outils
+  meals: Repas
   toggle: Basculer la navigation
   hello: Bonjour,
   logout: Déconnexion
@@ -82,7 +83,97 @@ tool:
 common:
   close: Fermer
   cancel: Annuler
+  save: Enregistrer
+  edit: Modifier
+  delete: Supprimer
   welcome: Bienvenue !
+  weekday:
+    1: Lundi
+    2: Mardi
+    3: Mercredi
+    4: Jeudi
+    5: Vendredi
+    6: Samedi
+    7: Dimanche
+
+# Repas
+meal:
+  time:
+    breakfast: Matin
+    lunch: Midi
+    dinner: Soir
+
+planning:
+  title: Planning des menus
+  week_range: "Semaine du %start% au %end%"
+  previous_week: Semaine précédente
+  next_week: Semaine suivante
+  this_week: Cette semaine
+  today: Aujourd'hui
+  add: Ajouter
+  add_placeholder: Ajouter un plat…
+  remove_dish: "Retirer %dish%"
+  eaten: Mangé
+  mark_eaten: Mangé
+  mark_eaten_help: Enregistrer ce repas dans le journal
+  flash:
+    invalid: Requête invalide, merci de réessayer.
+    recorded: Repas enregistré dans le journal.
+
+journal:
+  title: Journal des repas
+  new: Noter un repas
+  edit: Modifier le repas
+  newer: Plus récents
+  older: Plus anciens
+  delete_confirm: Supprimer ce repas du journal ?
+  list:
+    date: Date
+    time: Moment
+    dishes: Plats
+    notes: Notes
+    empty: Aucun repas enregistré pour le moment.
+  form:
+    date: Date
+    time: Moment
+    dishes: Plats
+    new_dishes: Autres plats
+    new_dishes_help: Plats absents de la liste, séparés par des virgules. Ils seront ajoutés au catalogue.
+    notes: Notes
+  flash:
+    created: Repas enregistré.
+    updated: Repas mis à jour.
+    deleted: Repas supprimé.
+
+dish:
+  title: Plats
+  new: Nouveau plat
+  edit: Modifier le plat
+  delete_confirm: Supprimer ce plat ?
+  category:
+    starter: Entrée
+    main: Plat
+    side: Accompagnement
+    dessert: Dessert
+  sort:
+    name: Par nom
+    last_eaten: Pas mangés depuis longtemps
+  list:
+    name: Nom
+    category: Catégorie
+    eaten_count: Fois mangé
+    last_eaten: Dernière fois
+    never: Jamais
+    empty: Aucun plat pour le moment.
+  form:
+    name: Nom
+    category: Catégorie
+    notes: Notes
+  flash:
+    created: Plat créé.
+    updated: Plat mis à jour.
+    deleted: Plat supprimé.
+    used_in_journal: Ce plat figure dans le journal des repas, il ne peut pas être supprimé.
 
 # Commandes
 command:
@@ -103,3 +194,4 @@ command:
 # Erreurs
 error:
   invalid_action: Action invalide
+  invalid_csrf: Jeton de sécurité invalide, merci de réessayer.

@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'journal.title'|trans }}{% endblock %}
+
+{% block body %}
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <h2 class="text-2xl font-bold">{{ 'journal.title'|trans }}</h2>
+    <a href="{{ path('app_meal_journal_new') }}" class="btn btn-primary">{{ 'journal.new'|trans }}</a>
+</div>
+
+<div class="card bg-base-100 shadow-sm">
+    <div class="card-body overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>{{ 'journal.list.date'|trans }}</th>
+                    <th>{{ 'journal.list.time'|trans }}</th>
+                    <th>{{ 'journal.list.dishes'|trans }}</th>
+                    <th>{{ 'journal.list.notes'|trans }}</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for eatenMeal in eatenMeals %}
+                    <tr class="journal-entry">
+                        <td class="whitespace-nowrap">
+                            {{ ('common.weekday.' ~ eatenMeal.date|date('N'))|trans }} {{ eatenMeal.date|date('d/m/Y') }}
+                        </td>
+                        <td>{{ eatenMeal.time.translationKey|trans }}</td>
+                        <td>
+                            <div class="flex flex-wrap gap-1">
+                                {% for dish in eatenMeal.dishes %}
+                                    <span class="badge badge-ghost">{{ dish.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="text-base-content/70 text-sm">{{ eatenMeal.notes }}</td>
+                        <td>
+                            <div class="flex justify-end gap-1">
+                                <a href="{{ path('app_meal_journal_edit', {id: eatenMeal.id}) }}" class="btn btn-ghost btn-xs">{{ 'common.edit'|trans }}</a>
+                                <form method="post" action="{{ path('app_meal_journal_delete', {id: eatenMeal.id}) }}" onsubmit="return confirm('{{ 'journal.delete_confirm'|trans|e('js') }}');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete_eaten_meal_' ~ eatenMeal.id) }}">
+                                    <button type="submit" class="btn btn-ghost btn-xs text-error">{{ 'common.delete'|trans }}</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center">{{ 'journal.list.empty'|trans }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if page > 1 or hasNextPage %}
+            <div class="join mt-4 self-center">
+                {% if page > 1 %}
+                    <a href="{{ path('app_meal_journal_index', {page: page - 1}) }}" class="btn join-item">‹ {{ 'journal.newer'|trans }}</a>
+                {% endif %}
+                {% if hasNextPage %}
+                    <a href="{{ path('app_meal_journal_index', {page: page + 1}) }}" class="btn join-item">{{ 'journal.older'|trans }} ›</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

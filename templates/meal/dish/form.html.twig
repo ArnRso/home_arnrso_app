@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% set heading = dish.id ? 'dish.edit' : 'dish.new' %}
+
+{% block title %}{{ heading|trans }}{% endblock %}
+
+{% block body %}
+<div class="card bg-base-100 mx-auto max-w-xl shadow-sm">
+    <div class="card-body">
+        <h2 class="card-title text-2xl">{{ heading|trans }}</h2>
+
+        {{ form_start(form, {attr: {class: 'flex flex-col gap-2'}}) }}
+            {{ form_rest(form) }}
+
+            <div class="mt-2 flex gap-2">
+                <button type="submit" class="btn btn-primary">{{ 'common.save'|trans }}</button>
+                <a href="{{ path('app_dish_index') }}" class="btn">{{ 'common.cancel'|trans }}</a>
+            </div>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}

@@ -29,7 +29,7 @@ class SecurityControllerTest extends WebTestCase
         $this->assertSelectorExists('button[type="submit"]');
     }
 
-    public function testLoginPageHasBootstrapClasses(): void
+    public function testLoginPageHasDaisyUiClasses(): void
     {
         $client = static::createClient();
         $crawler = $client->request('GET', '/login');
@@ -37,7 +37,7 @@ class SecurityControllerTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('.container');
         $this->assertSelectorExists('.card');
-        $this->assertSelectorExists('.form-control');
+        $this->assertSelectorExists('input.input');
         $this->assertSelectorExists('.btn');
     }
 

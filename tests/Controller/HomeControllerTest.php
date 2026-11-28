@@ -37,7 +37,7 @@ class HomeControllerTest extends WebTestCase
         $crawler = $client->request('GET', '/');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSelectorExists('.btn.btn-outline-light');
-        $this->assertSelectorTextContains('.btn.btn-outline-light', 'Logout');
+        $this->assertSelectorExists('.navbar a.btn[href="/logout"]');
+        $this->assertSelectorTextContains('.navbar a.btn[href="/logout"]', 'Logout');
     }
 }
