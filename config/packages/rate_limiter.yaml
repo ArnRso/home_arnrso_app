@@ -1,0 +1,13 @@
+framework:
+    rate_limiter:
+        # Every request to the MCP endpoint, per client IP. A planning session with an assistant chains a few
+        # dozen tool calls at most, so this only stops runaway clients.
+        mcp:
+            policy: sliding_window
+            limit: 120
+            interval: '1 minute'
+        # Requests with a missing or unknown token, per client IP, to slow down token guessing.
+        mcp_auth_failure:
+            policy: sliding_window
+            limit: 10
+            interval: '15 minutes'

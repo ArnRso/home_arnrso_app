@@ -10,6 +10,7 @@ use App\Service\McpTokenManager;
 use App\Tests\Traits\UserTestTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 
 class McpEndpointTest extends WebTestCase
 {
@@ -17,7 +18,7 @@ class McpEndpointTest extends WebTestCase
 
     public function testEndpointRequiresAToken(): void
     {
-        $client = static::createClient();
+        $client = $this->createMcpClient();
 
         $this->postJsonRpc($client, null, 'initialize', $this->initializeParams());
 
@@ -26,7 +27,7 @@ class McpEndpointTest extends WebTestCase
 
     public function testEndpointRejectsAnUnknownToken(): void
     {
-        $client = static::createClient();
+        $client = $this->createMcpClient();
 
         $this->postJsonRpc($client, 'hmcp_unknown', 'initialize', $this->initializeParams());
 
@@ -35,7 +36,7 @@ class McpEndpointTest extends WebTestCase
 
     public function testListAndCallToolsWithAValidToken(): void
     {
-        $client = static::createClient();
+        $client = $this->createMcpClient();
         $token = static::getContainer()->get(McpTokenManager::class)->create(
             $this->createTestUser('mcp_endpoint@example.com'),
             'Test'
@@ -92,6 +93,24 @@ class McpEndpointTest extends WebTestCase
         ], $sessionId);
         $this->assertTrue($error['result']['isError'] ?? false);
         $this->assertStringContainsString('YYYY-MM-DD', $error['result']['content'][0]['text'] ?? '');
+    }
+
+    /**
+     * The rate limiter state is persisted in the cache across test runs, so the failures counted for the local
+     * client IP are cleared first.
+     */
+    private function createMcpClient(): KernelBrowser
+    {
+        $client = static::createClient();
+
+        foreach (['limiter.mcp', 'limiter.mcp_auth_failure'] as $serviceId) {
+            /** @var RateLimiterFactoryInterface $factory */
+            $factory = static::getContainer()->get($serviceId);
+            $factory->create('127.0.0.1')
+                ->reset();
+        }
+
+        return $client;
     }
 
     /**
