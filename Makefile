@@ -69,6 +69,8 @@ fix: ## Fix code style issues
 ci: ## Run all CI checks locally (tests + static analysis + code style)
 	@echo "Installing AssetMapper dependencies..."
 	php bin/console importmap:install
+	@echo "Building Tailwind CSS..."
+	php bin/console tailwind:build
 	@echo "Running PHPUnit tests..."
 	php bin/phpunit
 	@echo "Running PHPStan static analysis..."
