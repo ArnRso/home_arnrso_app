@@ -1,4 +1,4 @@
-FROM dunglas/frankenphp:1-php8.5-bookworm@sha256:9b08c89e0a9423cf93bae4e4390aa1dd13f7c1f3ba06707a05c23031fd637339
+FROM dunglas/frankenphp:1-php8.5-bookworm@sha256:76608c4ca1a1fb42fcc7bda36e50efbcf65d907222c006967323aebeafc538fb
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
